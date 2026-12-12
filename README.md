@@ -164,7 +164,7 @@ Spam-Detection/
 
 ## 👨‍💻 Author
 
-**Adam Fathalla**
+**Loay Magdy**
 
 Machine Learning | Python | Data Analysis | NLP
 
