@@ -1,173 +1,67 @@
-# spam-message-detection
-An NLP-based spam message detection system using Machine Learning, Multinomial Naive Bayes, CountVectorizer, TF-IDF, and an interactive Streamlit application for real-time and batch message classification.
-# 📩 Spam Message Detection using Machine Learning
+# Spam Check
 
-## 📌 Project Overview
+A Streamlit app that screens messages with a Multinomial Naive Bayes classifier
+(`CountVectorizer` + `MultinomialNB`) and shows *why* each message got its score.
 
-This project focuses on building a Machine Learning model to automatically detect whether a text message is **Spam** or **Ham (Not Spam)**.
+## What it does
 
-The project applies Natural Language Processing (NLP) techniques to transform text messages into numerical features, then trains and evaluates Multinomial Naive Bayes classifiers using two different text vectorization techniques.
+- **Check a message.** Spam probability, a verdict (spam, borderline, not spam), the message with every
+  word shaded by the evidence it added, a ranked chart of the words that moved the score, and common spam
+  patterns (links, phone numbers, money, urgency).
+- **Check a file.** Upload a CSV, TSV or TXT, or paste messages. Get a summary, a probability histogram, a
+  filterable table and a CSV download. If the file has a label column (for example `spam.csv`'s `v1`),
+  it also reports accuracy, precision, recall, F1 and a confusion matrix at your chosen threshold.
+- **About the model.** Vocabulary size, training balance, strongest spam / not-spam words, known limits.
+- **Adjustable threshold** in the sidebar. The explanation is the model's real arithmetic: the word
+  evidence plus the prior adds up exactly to the reported log-odds (this is covered by a test).
 
-A Streamlit-based interface is also included in the project files to provide an interactive experience for checking individual messages and analyzing multiple messages in batches.
+## Run it
 
-## 🎯 Project Objectives
-
-- Build a Machine Learning model to classify text messages as Spam or Ham.
-- Apply NLP text vectorization techniques.
-- Compare CountVectorizer and TfidfVectorizer.
-- Evaluate model performance using multiple classification metrics.
-- Save the trained model and vectorizer using Pickle.
-- Provide an interactive interface for spam detection.
-
-## 📊 Dataset
-
-The project uses a dataset named `spam.csv`, containing **5,572 text messages** and two main columns:
-
-| Column | Description |
-|---|---|
-| Category | Message classification (spam or ham) |
-| Message | Actual text message |
-
-### Data Preparation
-- Checked missing values.
-- Identified and removed 415 duplicate records.
-- Explored the distribution of Spam and Ham messages.
-- Split the dataset into 80% training and 20% testing data.
-- Used stratified sampling to preserve class distribution.
-
-## ⚙️ Machine Learning Workflow
-
-### 1. Exploratory Data Analysis (EDA)
-- Dataset information and statistical analysis.
-- Class distribution visualization.
-- Missing values and duplicate detection.
-
-### 2. Text Vectorization
-
-Two different feature extraction techniques were implemented:
-
-**CountVectorizer**
-- Converts text into numerical word-count features.
-- Represents how frequently words appear in each message.
-
-**TfidfVectorizer**
-- Converts text into TF-IDF features.
-- Assigns weights based on word importance across messages.
-
-### 3. Model Training
-
-The project uses **Multinomial Naive Bayes**, a probabilistic classification algorithm commonly used for text classification.
-
-Two models were trained:
-- Multinomial Naive Bayes with CountVectorizer.
-- Multinomial Naive Bayes with TfidfVectorizer.
-
-### 4. Model Evaluation
-
-The models were evaluated using:
-- Accuracy Score
-- Precision
-- Recall
-- F1-Score
-- Confusion Matrix
-
-## 📈 Model Performance
-
-The following results were obtained on the test dataset:
-
-| Model | Test Accuracy |
-|---|---:|
-| MultinomialNB + CountVectorizer | **98.45%** |
-| MultinomialNB + TfidfVectorizer | **94.96%** |
-
-### Classification Report
-
-For the CountVectorizer-based model:
-
-| Metric | Ham (0) | Spam (1) |
-|---|---:|---:|
-| Precision | 98% | 99% |
-| Recall | 100% | 88% |
-| F1-Score | 99% | 93% |
-
-**Best Performing Model:** Multinomial Naive Bayes with CountVectorizer.
-
-## 💻 Interactive Application
-
-The project also includes a Streamlit interface with the following capabilities:
-
-- **Single Message Detection:** Analyze an individual message and estimate its spam probability.
-- **Batch Message Detection:** Analyze multiple messages by uploading CSV, TSV, or TXT files.
-- **Custom Spam Threshold:** Adjust the classification threshold.
-- **Prediction Visualization:** Display spam probability and classification results.
-- **Word-Level Evidence:** Highlight words that influence the model's prediction.
-- **Spam Pattern Detection:** Display common suspicious patterns in the message.
-- **Model Insights:** Visualize words associated with Spam and Ham.
-- **Results Export:** Download batch prediction results as a CSV file.
-- **Performance Evaluation:** Calculate Accuracy, Precision, Recall, and F1-score when actual labels are provided.
-
-## 🛠️ Technologies & Libraries
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Natural Language Processing (NLP)
-- Multinomial Naive Bayes
-- CountVectorizer
-- TfidfVectorizer
-- Streamlit
-- Plotly
-- Pickle
-
-## 📁 Project Structure
-
-```text
-Spam-Detection/
-│
-├── Spam Detection.ipynb
-├── spam.csv
-├── app.py
-├── spamcheck/
-│   ├── __init__.py
-│   ├── core.py
-│   ├── config.py
-│   ├── charts.py
-│   ├── styles.py
-│   └── views.py
-│
-├── naive_bayes_model.pkl
-├── Vectorizer.pkl
-├── requirements.txt
-├── README.md
-└── .gitignore
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py
 ```
 
-*Note: The `spamcheck/` files and the application model artifacts must be included if publishing the Streamlit application. The structure above is the intended organization, not a claim that every file was included in the uploaded attachments.*
+With Docker:
 
-## ⚠️ Limitations
+```bash
+docker build -t spam-check .
+docker run -p 8501:8501 spam-check
+```
 
-- The model was trained on English text messages.
-- Performance may decrease on other languages or different types of text.
-- Spam detection is based on learned word patterns and probabilities.
-- High accuracy does not guarantee that every spam message will be detected.
+## Tests
 
-## 🚀 Future Improvements
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-- Experiment with additional Machine Learning algorithms.
-- Improve spam detection for previously unseen messages.
-- Explore advanced NLP techniques.
-- Improve model recall for spam messages.
-- Deploy the application online.
+## Configuration (environment variables)
 
-## 👨‍💻 Author
+| Variable | Default | Meaning |
+|---|---|---|
+| `SPAM_MODEL_DIR` | `./models` | Folder holding the model files |
+| `SPAM_VECTORIZER_PATH` / `SPAM_MODEL_PATH` | inside `SPAM_MODEL_DIR` | Override one file |
+| `SPAM_CHECKSUM_FILE` | `models/SHA256SUMS` | SHA-256 list checked before loading |
+| `SPAM_MAX_CHARS` | `2000` | Longest single message |
+| `SPAM_MAX_BATCH_ROWS` | `50000` | Most rows per file |
+| `SPAM_MAX_UPLOAD_MB` | `10` | Largest upload (also set `server.maxUploadSize`) |
+| `SPAM_DEFAULT_THRESHOLD` | `0.5` | Starting threshold, 0.05 to 0.95 |
+| `SPAM_HISTORY_SIZE` | `50` | Recent checks kept per session |
+| `SPAM_LOG_LEVEL` | `INFO` | Python log level |
 
-**Loay Magdy**
+## Production notes
 
-Machine Learning | Python | Data Analysis | NLP
-
----
-
-⭐ If you find this project interesting, feel free to explore the repository!
+- **Pinned scikit-learn.** The `.pkl` files were saved with scikit-learn 1.7.2, so `requirements.txt`
+  pins it. Loading them with another version can give wrong results.
+- **Model integrity.** Unpickling runs code, so the app refuses to load a model whose SHA-256 doesn't match
+  `models/SHA256SUMS`. After retraining, regenerate it: `cd models && sha256sum *.pkl > SHA256SUMS`.
+- **Privacy.** Messages are processed in memory. Logs record message length and score, never the text.
+  Recent checks live only in the browser session.
+- **Safe output.** All user text is HTML-escaped before display, and CSV downloads neutralise cells that
+  start with `=`, `+`, `-` or `@` so spreadsheets can't run them as formulas.
+- **Container.** Runs as a non-root user and has a health check on `/_stcore/health`.
+- **Not included.** Authentication and rate limiting. Put the app behind your reverse proxy or SSO
+  (nginx, Traefik, Cloudflare Access) before exposing it publicly.
+- **Fonts.** The page loads Google Fonts. Offline, it falls back to system fonts with no loss of function.
